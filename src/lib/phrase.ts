@@ -1,4 +1,5 @@
 import { loadDefaultJapaneseParser } from 'budoux';
+import type { Locale } from '../i18n/ui';
 
 /**
  * 日本語の文を文節の切れ目でだけ改行させる HTML に変換する（ビルド時に実行）。
@@ -19,7 +20,21 @@ function withBreaks(text: string): string {
     .join('<wbr>');
 }
 
-export function phraseHtml(text: string): string {
+/**
+ * 英語は単語の区切りで普通に改行させる。`…` で囲んだ部分だけ 1 つのまとまりにする。
+ * 「1–8」「A1–A4」のような範囲はダッシュの後で改行されないよう、前後に WORD JOINER（U+2060）を入れる。
+ */
+function englishHtml(text: string): string {
+  return text
+    .replaceAll('​', '')
+    .replaceAll('–', '⁠–⁠')
+    .split(/(`[^`]*`)/)
+    .map((part, i) => (i % 2 ? `<span class="keep-together">${escapeHtml(part.slice(1, -1))}</span>` : escapeHtml(part)))
+    .join('');
+}
+
+export function phraseHtml(text: string, locale: Locale = 'ja'): string {
+  if (locale === 'en') return englishHtml(text);
   const out: string[] = [];
   const group = /\s*\([^()]*\)|`[^`]*`/g;
   let last = 0;

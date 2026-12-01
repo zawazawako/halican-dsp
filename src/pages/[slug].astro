@@ -10,4 +10,4 @@ export async function getStaticPaths() {
 interface Props { product: CollectionEntry<'apps'> }
 const { product } = Astro.props;
 ---
-<ProductPage product={product} />
+<ProductPage product={product} locale="ja" />

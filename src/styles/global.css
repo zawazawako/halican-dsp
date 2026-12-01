@@ -44,6 +44,11 @@ main:focus { outline: none; }
 .main-nav a[aria-current='page'] { border-bottom-color: currentColor; }
 .site-header[data-tone='field'] .main-nav a { color: var(--on-field); }
 .site-header[data-tone='field'] .main-nav a:hover, .site-header[data-tone='field'] .main-nav a[aria-current='page'] { color: #fff; }
+/* 言語切り替え（JA / EN）。今の言語は濃く、もう一方は他のリンクと同じ色 */
+.lang-switch { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.main-nav .lang-switch a[aria-current='true'] { color: var(--ink); }
+.site-header[data-tone='field'] .lang-switch { color: var(--on-field); }
+.site-header[data-tone='field'] .main-nav .lang-switch a[aria-current='true'] { color: #fff; }
 
 /* 製品ページ：冒頭の色面 */
 .product-hero { background: var(--field); color: #fff; }
@@ -118,6 +123,10 @@ main:focus { outline: none; }
 .document > * + * { margin-top: 16px; }
 .prose > * + * { margin-top: 1em; }
 .prose h2 { margin-top: 2em; font-size: 18px; font-weight: 700; }
+/* 404：日本語と英語を縦に並べる */
+.document > .not-found + .not-found { margin-top: 64px; }
+.not-found > * + * { margin-top: 16px; }
+.not-found h2 { margin-bottom: 24px; font-size: clamp(30px, 4vw, 40px); font-weight: 500; line-height: 1.35; }
 
 /* フッター */
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 28px 40px; color: var(--muted); font-size: 14px; }

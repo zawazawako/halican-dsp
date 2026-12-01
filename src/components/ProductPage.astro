@@ -3,20 +3,25 @@ import type { CollectionEntry } from 'astro:content';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ProductGlyph from './ProductGlyph.astro';
 import Phrase from './Phrase.astro';
-import { localUrl, productUrl, serviceName } from '../lib/urls';
+import { localUrl, serviceName } from '../lib/urls';
 import { plainText } from '../lib/phrase';
 import { site } from '../config/site';
-interface Props { product: CollectionEntry<'apps'> }
-const { data } = Astro.props.product;
+import { ui, type Locale } from '../i18n/ui';
+interface Props { product: CollectionEntry<'apps'>; locale: Locale }
+const { product, locale } = Astro.props;
+const { data } = product;
+const t = ui[locale];
+const path = `${data.slug}/`;
 ---
 {data.status === 'released' ? (
   <SiteLayout
+    locale={locale}
+    path={path}
     title={data.name}
-    description={`${data.name}: ${plainText(data.tagline)}`}
+    description={`${data.name}: ${plainText(data.tagline[locale])}`}
     current={data.slug}
     theme={data.theme}
     feedbackUrl={data.feedbackUrl ?? site.feedbackUrl}
-    canonicalPath={productUrl(data.slug)}
   >
     <section class="product-hero" aria-labelledby="product-name">
       <div class="container hero-grid">
@@ -26,8 +31,8 @@ const { data } = Astro.props.product;
               <h1 id="product-name">{data.name}</h1>
               <span class="hero-glyph"><ProductGlyph slug={data.slug} /></span>
             </div>
-            <p class="tagline"><Phrase text={data.tagline} /></p>
-            <p class="meta-row"><span>{data.platform}</span><span>{data.formats}</span><span>ver {data.version}</span></p>
+            <p class="tagline"><Phrase text={data.tagline[locale]} locale={locale} /></p>
+            <p class="meta-row"><span>{data.platform[locale]}</span><span>{data.formats[locale]}</span><span>ver {data.version}</span></p>
           </div>
           <div class="hero-actions">
             <div class="download-buttons">
@@ -40,7 +45,7 @@ const { data } = Astro.props.product;
           </div>
         </div>
         {data.image && (
-          <img class="hero-image" src={localUrl(data.image.src)} alt={data.image.alt} width={data.image.width} height={data.image.height} fetchpriority="high" />
+          <img class="hero-image" src={localUrl(data.image.src)} alt={data.image.alt[locale]} width={data.image.width} height={data.image.height} fetchpriority="high" />
         )}
       </div>
     </section>
@@ -49,9 +54,9 @@ const { data } = Astro.props.product;
       <section class="lower-install" aria-labelledby="install-title">
         <h2 id="install-title">Install</h2>
         <dl class="install-list">
-          {data.install.map((step) => <><dt>{step.label}</dt><dd><Phrase text={step.text} /></dd></>)}
+          {data.install.map((step) => <><dt>{step.label[locale]}</dt><dd><Phrase text={step.text[locale]} locale={locale} /></dd></>)}
         </dl>
-        <p class="small muted"><Phrase text="詳細はZIPに同梱のREADME.mdをご確認ください" /></p>
+        <p class="small muted"><Phrase text={t.readme} locale={locale} /></p>
       </section>
 
       <section class="lower-params" aria-labelledby="params-title">
@@ -59,9 +64,9 @@ const { data } = Astro.props.product;
         <div class="param-groups">
           {data.parameters.map((group) => (
             <div class="param-group">
-              {group.title && <h3>{group.title}</h3>}
+              {group.title && <h3>{group.title[locale]}</h3>}
               <dl class="param-list">
-                {group.items.map((item) => <div><dt>{item.name}</dt><dd><Phrase text={item.description} /></dd></div>)}
+                {group.items.map((item) => <div><dt>{item.name[locale]}</dt><dd><Phrase text={item.description[locale]} locale={locale} /></dd></div>)}
               </dl>
             </div>
           ))}
@@ -70,19 +75,19 @@ const { data } = Astro.props.product;
 
       {data.notes.length > 0 && (
         <section class="lower-notes" aria-labelledby="notes-title">
-          <h2 id="notes-title">注意</h2>
+          <h2 id="notes-title">{t.notes}</h2>
           <ul class="notes-list">
-            {data.notes.map((note) => <li><Phrase text={note} /></li>)}
+            {data.notes.map((note) => <li><Phrase text={note[locale]} locale={locale} /></li>)}
           </ul>
         </section>
       )}
     </div>
   </SiteLayout>
 ) : (
-  <SiteLayout title={data.name} description={`${data.name}: 公開準備中`} current={data.slug} canonicalPath={productUrl(data.slug)}>
+  <SiteLayout locale={locale} path={path} title={data.name} description={`${data.name}: ${t.comingSoon}`} current={data.slug}>
     <section class="container document">
       <h1>{data.name}</h1>
-      <p class="muted">公開準備中</p>
+      <p class="muted">{t.comingSoon}</p>
     </section>
   </SiteLayout>
 )}

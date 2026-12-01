@@ -5,12 +5,16 @@ import '@fontsource/ibm-plex-sans-jp/500.css';
 import '@fontsource/ibm-plex-sans-jp/700.css';
 import '../styles/global.css';
 import { site } from '../config/site';
-import { localUrl } from '../lib/urls';
+import { LOCALES, OG_LOCALES, ui, type Locale } from '../i18n/ui';
+import { localUrl, pageUrl } from '../lib/urls';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import type { ReleasedProduct } from '../lib/product-schema';
 
 interface Props {
+  locale: Locale;
+  /** 言語を含まないページのパス（'' は About、'stolon/' など）。指定すると言語切り替えと各言語版へのリンクを出す。 */
+  path?: string;
   title?: string;
   description?: string;
   /** ナビゲーションで現在地として示す項目（製品のslug、または 'about'）。 */
@@ -18,19 +22,19 @@ interface Props {
   /** 製品ページの色面。指定するとヘッダーも色面の上に置く。 */
   theme?: ReleasedProduct['theme'];
   feedbackUrl?: string;
-  canonicalPath?: string;
   noindex?: boolean;
 }
-const { title, description = site.description, current, theme, feedbackUrl = site.feedbackUrl, canonicalPath, noindex = false } = Astro.props;
+const { locale, path, title, description = ui[locale].description, current, theme, feedbackUrl = site.feedbackUrl, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : site.name;
-const canonical = new URL(canonicalPath || Astro.url.pathname, Astro.site);
-const shareImage = site.shareImage ? new URL(localUrl(site.shareImage), Astro.site).href : undefined;
+const absolute = (url: string) => new URL(url, Astro.site).href;
+const canonical = absolute(path === undefined ? Astro.url.pathname : pageUrl(path, locale));
+const shareImage = site.shareImage ? absolute(localUrl(site.shareImage)) : undefined;
 const themeStyle = theme
   ? `--field:${theme.field};--on-field:${theme.onField};--button-text:${theme.buttonText};--glyph:${theme.glyph}`
   : undefined;
 ---
 <!doctype html>
-<html lang="ja">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,8 +43,14 @@ const themeStyle = theme
     <meta name="author" content={site.name} />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && path !== undefined && (
+      <>
+        {LOCALES.map((other) => <link rel="alternate" hreflang={other} href={absolute(pageUrl(path, other))} />)}
+        <link rel="alternate" hreflang="x-default" href={absolute(pageUrl(path, 'ja'))} />
+      </>
+    )}
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:locale" content={OG_LOCALES[locale]} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -51,9 +61,9 @@ const themeStyle = theme
     <title>{pageTitle}</title>
   </head>
   <body style={themeStyle}>
-    <a class="skip-link" href="#main">本文へ移動</a>
-    <SiteHeader current={current} tone={theme ? 'field' : 'plain'} />
+    <a class="skip-link" href="#main">{ui[locale].skipLink}</a>
+    <SiteHeader locale={locale} path={path} current={current} tone={theme ? 'field' : 'plain'} />
     <main id="main" tabindex="-1"><slot /></main>
-    <SiteFooter feedbackUrl={feedbackUrl} />
+    <SiteFooter locale={locale} feedbackUrl={feedbackUrl} />
   </body>
 </html>

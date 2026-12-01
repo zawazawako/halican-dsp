@@ -1,22 +1,39 @@
 ---
 import LogoMark from './LogoMark.astro';
 import { getSiteContent } from '../lib/content';
-import { localUrl, productUrl } from '../lib/urls';
-interface Props { current?: string; tone?: 'plain' | 'field' }
-const { current, tone = 'plain' } = Astro.props;
+import { LOCALES, LOCALE_LABELS, ui, type Locale } from '../i18n/ui';
+import { pageUrl, productUrl } from '../lib/urls';
+interface Props {
+  locale: Locale;
+  /** 言語を含まないページのパス。あれば言語切り替えを出す（404 のように言語別の版がないページでは出さない）。 */
+  path?: string;
+  current?: string;
+  tone?: 'plain' | 'field';
+}
+const { locale, path, current, tone = 'plain' } = Astro.props;
 const { products } = await getSiteContent();
 ---
 <header class="site-header" data-tone={tone}>
   <div class="container header-inner">
-    <a class="wordmark" href={localUrl()}>
+    <a class="wordmark" href={pageUrl('', locale)}>
       <LogoMark variant="small" size="36" />
       <span><span class="wordmark-strong">Halican</span> <span class="wordmark-light">DSP</span></span>
     </a>
-    <nav class="main-nav" aria-label="メインナビゲーション">
+    <nav class="main-nav" aria-label={ui[locale].mainNav}>
       {products.map(({ data }) => (
-        <a href={productUrl(data.slug)} aria-current={current === data.slug ? 'page' : undefined}>{data.name}</a>
+        <a href={productUrl(data.slug, locale)} aria-current={current === data.slug ? 'page' : undefined}>{data.name}</a>
       ))}
-      <a href={localUrl()} aria-current={current === 'about' ? 'page' : undefined}>About</a>
+      <a href={pageUrl('', locale)} aria-current={current === 'about' ? 'page' : undefined}>About</a>
+      {path !== undefined && (
+        <span class="lang-switch">
+          {LOCALES.map((other, index) => (
+            <>
+              {index > 0 && <span aria-hidden="true">/</span>}
+              <a href={pageUrl(path, other)} lang={other} hreflang={other} aria-current={other === locale ? 'true' : undefined}>{LOCALE_LABELS[other]}</a>
+            </>
+          ))}
+        </span>
+      )}
     </nav>
   </div>
 </header>

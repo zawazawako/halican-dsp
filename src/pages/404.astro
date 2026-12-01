@@ -1,11 +1,17 @@
 ---
+// GitHub Pages は 404 ページを 1 枚しか置けないので、日本語と英語を並べる。
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { localUrl } from '../lib/urls';
+import { LOCALES, ui } from '../i18n/ui';
+import { pageUrl } from '../lib/urls';
 ---
-<SiteLayout title="ページが見つかりません" noindex>
+<SiteLayout locale="ja" title={`${ui.ja.notFound.title} / ${ui.en.notFound.title}`} noindex>
   <section class="container document">
-    <h1>ページが見つかりません</h1>
-    <p class="muted">URLが変更されたか、ページが存在しない可能性があります。</p>
-    <p><a href={localUrl()}>トップへ戻る</a></p>
+    {LOCALES.map((locale, index) => (
+      <div class="not-found" lang={locale}>
+        {index === 0 ? <h1>{ui[locale].notFound.title}</h1> : <h2>{ui[locale].notFound.title}</h2>}
+        <p class="muted">{ui[locale].notFound.text}</p>
+        <p><a href={pageUrl('', locale)}>{ui[locale].notFound.back}</a></p>
+      </div>
+    ))}
   </section>
 </SiteLayout>

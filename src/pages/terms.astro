@@ -1,15 +1,4 @@
 ---
-import { render } from 'astro:content';
-import SiteLayout from '../layouts/SiteLayout.astro';
-import { getSiteContent } from '../lib/content';
-const { legal } = await getSiteContent();
-const { Content } = await render(legal);
+import TermsPage from '../components/TermsPage.astro';
 ---
-<SiteLayout title="免責事項">
-  <section class="container document">
-    <h1>免責事項</h1>
-    {legal.data.ready
-      ? <div class="prose"><p>{legal.data.summary}</p><Content /></div>
-      : <p class="muted">ソフトウェアの配布開始時に、利用上の注意と免責事項を掲載します。</p>}
-  </section>
-</SiteLayout>
+<TermsPage locale="ja" />

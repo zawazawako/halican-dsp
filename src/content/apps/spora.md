@@ -3,7 +3,9 @@ slug: spora
 name: Spora
 order: 20
 status: released
-tagline: "ライブ演奏向け\u200b軽量\u200bグラニュラー\u200bエフェクター"
+tagline:
+  ja: "ライブ演奏向け\u200b軽量\u200bグラニュラー\u200bエフェクター"
+  en: "Lightweight granular effector for live performance"
 version: "0.1.0"
 platform: "Windows 10 / 11 (64bit)"
 formats: "VST3 / Standalone"
@@ -14,7 +16,9 @@ theme:
   glyph: "#C9D1A4"
 image:
   src: /images/apps/spora-0.1.0.png
-  alt: "Sporaの操作画面"
+  alt:
+    ja: "Sporaの操作画面"
+    en: "Spora user interface"
   width: 922
   height: 651
 downloads:
@@ -26,35 +30,61 @@ sourceUrl: https://github.com/zawazawako/Spora
 feedbackUrl: https://docs.google.com/forms/d/e/1FAIpQLSfhOcP0IO6PPU4fmzBTTb4KZ-jhyDesUCyRpYgOBNsip5eBaw/viewform?usp=pp_url&entry.1516736025=Spora
 install:
   - label: VST3
-    text: 'Spora.vst3 を `C:\Program Files\Common Files\VST3` にコピー'
+    text:
+      ja: 'Spora.vst3 を `C:\Program Files\Common Files\VST3` にコピー'
+      en: 'Copy Spora.vst3 to `C:\Program Files\Common Files\VST3`'
   - label: Standalone
-    text: "Spora.exe を起動"
+    text:
+      ja: "Spora.exe を起動"
+      en: "Run Spora.exe"
 parameters:
-  - title: 共通
+  - title:
+      ja: 共通
+      en: Common
     items:
       - name: CLOCK
-        description: "グレイン間隔の設定 (SYNCでDAWのBPMに同期可能)"
+        description:
+          ja: "グレイン間隔の設定 (SYNCでDAWのBPMに同期可能)"
+          en: "Grain spacing (SYNC locks it to the DAW tempo)"
       - name: INTERVAL / CHANCE
-        description: "グレインの音程の設定"
+        description:
+          ja: "グレインの音程の設定"
+          en: "Grain pitch"
       - name: FREEZE
-        description: "直前のエフェクト音をループ・保持 (EASYで1スロット、ADVANCEDで3スロット)"
+        description:
+          ja: "直前のエフェクト音をループ・保持 (EASYで1スロット、ADVANCEDで3スロット)"
+          en: "Loops and holds the latest effect output (1 slot in EASY, 3 slots in ADVANCED)"
   - title: EASY
     items:
       - name: CLOUD
-        description: "グレインの残響感の設定 (BLURとHAZEを同時に調整)"
+        description:
+          ja: "グレインの残響感の設定 (BLURとHAZEを同時に調整)"
+          en: "Grain reverberance (moves BLUR and HAZE together)"
       - name: CHARACTER
-        description: "グレインの音色の設定 (AGEとFEEDを同時に調整)"
+        description:
+          ja: "グレインの音色の設定 (AGEとFEEDを同時に調整)"
+          en: "Grain timbre (moves AGE and FEED together)"
   - title: ADVANCED
     items:
       - name: BLUR / HAZE
-        description: "グレインの残響感の設定"
+        description:
+          ja: "グレインの残響感の設定"
+          en: "Grain reverberance"
       - name: AGE / FEED
-        description: "グレインの音色の設定"
+        description:
+          ja: "グレインの音色の設定"
+          en: "Grain timbre"
       - name: RELEASE
-        description: "入力を切った後にグレインを残す長さ"
+        description:
+          ja: "入力を切った後にグレインを残す長さ"
+          en: "How long grains remain after the input stops"
       - name: DECAY
-        description: "グレインの減衰の速さ"
+        description:
+          ja: "グレインの減衰の速さ"
+          en: "How fast grains decay"
 notes:
-  - "ベータ版のため、予期しない動作をする場合があります"
-  - "Standalone版は実行時に `Microsoft Defender SmartScreen による`警告が出る場合があります"
+  - ja: "ベータ版のため、予期しない動作をする場合があります"
+    en: "Beta version; it may behave unexpectedly"
+  - ja: "Standalone版は実行時に `Microsoft Defender SmartScreen による`警告が出る場合があります"
+    en: "The Standalone version may show a `Microsoft Defender SmartScreen` warning when run"
 ---

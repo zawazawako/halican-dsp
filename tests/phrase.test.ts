@@ -35,3 +35,13 @@ test('logo trace is thick at the petal tips, thin through the centre, and ends a
   assert.deepEqual([head.x, head.y], [59, 32]);
   assert.match(logoSvgDocument('icon'), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
 });
+
+test('English copy wraps between words and keeps only backtick-quoted text together', () => {
+  assert.equal(
+    phraseHtml('Copy Stolon.vst3 to `C:\Program Files\Common Files\VST3`', 'en'),
+    'Copy Stolon.vst3 to <span class="keep-together">C:\Program Files\Common Files\VST3</span>',
+  );
+  assert.equal(phraseHtml('Grain spacing (SYNC locks it to the DAW tempo)', 'en'), 'Grain spacing (SYNC locks it to the DAW tempo)');
+  assert.equal(phraseHtml('a <b>', 'en'), 'a &lt;b&gt;');
+  assert.equal(phraseHtml('voices (1–8)', 'en'), 'voices (1⁠–⁠8)');
+});
