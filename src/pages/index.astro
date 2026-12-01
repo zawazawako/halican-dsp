@@ -5,6 +5,7 @@ import ProductGlyph from '../components/ProductGlyph.astro';
 import Phrase from '../components/Phrase.astro';
 import { getSiteContent } from '../lib/content';
 import { localUrl, productUrl } from '../lib/urls';
+import { site } from '../config/site';
 const { products } = await getSiteContent();
 ---
 <SiteLayout current="about">
@@ -16,6 +17,7 @@ const { products } = await getSiteContent();
     <div class="about-lines">
       <p><Phrase text="Halican DSPでは、ライブ演奏に最適化されたElectronica向けソフトウェアを開発しています" /></p>
       <p><Phrase text="全製品ダウンロード無料/オープンソース (現在Windowsのみ対応)" /></p>
+      <p class="phrase"><Phrase text="フィードバック・不具合報告は" /><wbr><a href={site.feedbackUrl}>フォーム</a><Phrase text="にお寄せください" /></p>
     </div>
   </section>
 

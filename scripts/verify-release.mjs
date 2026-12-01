@@ -13,6 +13,7 @@ for (const name of ['src', 'public', 'astro.config.mjs', 'tsconfig.json', 'packa
   cpSync(join(root, name), join(fixture, name), { recursive: true, force: true });
 }
 const markdown = readFileSync('templates/released-app.md', 'utf8')
+  .replace(/\r\n/g, '\n') // Windows の Git が改行を CRLF にしていても同じ置換が効くように
   .replace('slug: new-product', 'slug: verification-product')
   .replace('name: New product', 'name: Verification product')
   .replace('# image:\n#   src: /images/apps/new-product-1.0.0.png\n#   alt: "New productの操作画面"\n#   width: 960\n#   height: 600',
