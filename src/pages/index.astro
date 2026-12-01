@@ -1,0 +1,48 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import LogoMark from '../components/LogoMark.astro';
+import ProductGlyph from '../components/ProductGlyph.astro';
+import Phrase from '../components/Phrase.astro';
+import { getSiteContent } from '../lib/content';
+import { localUrl, productUrl } from '../lib/urls';
+const { products } = await getSiteContent();
+---
+<SiteLayout current="about">
+  <section class="container about-hero" aria-labelledby="brand-name">
+    <div class="brand">
+      <LogoMark variant="hero" class="brand-mark" />
+      <h1 id="brand-name" class="brand-name">Halican <span>DSP</span></h1>
+    </div>
+    <div class="about-lines">
+      <p><Phrase text="Halican DSPでは、ライブ演奏に最適化されたElectronica向けソフトウェアを開発しています" /></p>
+      <p><Phrase text="全製品ダウンロード無料/オープンソース (現在Windowsのみ対応)" /></p>
+    </div>
+  </section>
+
+  <section class="container products" aria-labelledby="products-title">
+    <h2 id="products-title">Products</h2>
+    <div class="product-cards">
+      {products.map(({ data }) => (
+        <a class="product-card" href={productUrl(data.slug)}>
+          <div class="card-text">
+            <div class="card-title">
+              <h3 class="card-name">{data.name}</h3>
+              <span class="card-glyph" style={data.status === 'released' ? `color:${data.theme.field}` : undefined}><ProductGlyph slug={data.slug} height={23} /></span>
+            </div>
+            {data.status === 'released' ? (
+              <>
+                <p class="card-tagline"><Phrase text={data.tagline} /></p>
+                <p class="card-meta"><span>{data.formats}</span><span>ver {data.version}</span></p>
+              </>
+            ) : (
+              <p class="card-meta">公開準備中</p>
+            )}
+          </div>
+          {data.status === 'released' && data.image && (
+            <img class="card-image" src={localUrl(data.image.src)} alt="" width={data.image.width} height={data.image.height} loading="lazy" />
+          )}
+        </a>
+      ))}
+    </div>
+  </section>
+</SiteLayout>

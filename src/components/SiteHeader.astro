@@ -1,0 +1,22 @@
+---
+import LogoMark from './LogoMark.astro';
+import { getSiteContent } from '../lib/content';
+import { localUrl, productUrl } from '../lib/urls';
+interface Props { current?: string; tone?: 'plain' | 'field' }
+const { current, tone = 'plain' } = Astro.props;
+const { products } = await getSiteContent();
+---
+<header class="site-header" data-tone={tone}>
+  <div class="container header-inner">
+    <a class="wordmark" href={localUrl()}>
+      <LogoMark variant="small" size="36" />
+      <span><span class="wordmark-strong">Halican</span> <span class="wordmark-light">DSP</span></span>
+    </a>
+    <nav class="main-nav" aria-label="メインナビゲーション">
+      {products.map(({ data }) => (
+        <a href={productUrl(data.slug)} aria-current={current === data.slug ? 'page' : undefined}>{data.name}</a>
+      ))}
+      <a href={localUrl()} aria-current={current === 'about' ? 'page' : undefined}>About</a>
+    </nav>
+  </div>
+</header>

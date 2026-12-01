@@ -1,0 +1,11 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { localUrl } from '../lib/urls';
+---
+<SiteLayout title="ページが見つかりません" noindex>
+  <section class="container document">
+    <h1>ページが見つかりません</h1>
+    <p class="muted">URLが変更されたか、ページが存在しない可能性があります。</p>
+    <p><a href={localUrl()}>トップへ戻る</a></p>
+  </section>
+</SiteLayout>

@@ -1,0 +1,88 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ProductGlyph from './ProductGlyph.astro';
+import Phrase from './Phrase.astro';
+import { localUrl, productUrl, serviceName } from '../lib/urls';
+import { plainText } from '../lib/phrase';
+import { site } from '../config/site';
+interface Props { product: CollectionEntry<'apps'> }
+const { data } = Astro.props.product;
+---
+{data.status === 'released' ? (
+  <SiteLayout
+    title={data.name}
+    description={`${data.name}: ${plainText(data.tagline)}`}
+    current={data.slug}
+    theme={data.theme}
+    feedbackUrl={data.feedbackUrl ?? site.feedbackUrl}
+    canonicalPath={productUrl(data.slug)}
+  >
+    <section class="product-hero" aria-labelledby="product-name">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <div class="hero-heading">
+            <div class="product-title">
+              <h1 id="product-name">{data.name}</h1>
+              <span class="hero-glyph"><ProductGlyph slug={data.slug} /></span>
+            </div>
+            <p class="tagline"><Phrase text={data.tagline} /></p>
+            <p class="meta-row"><span>{data.platform}</span><span>{data.formats}</span><span>ver {data.version}</span></p>
+          </div>
+          <div class="hero-actions">
+            <div class="download-buttons">
+              {data.downloads.map((download) => <a class="button-on-field" href={download.url}>Free Download ({download.label})</a>)}
+            </div>
+            <p class="hero-links">
+              {data.demo && <a href={data.demo.url}>Demo ({data.demo.label})</a>}
+              <a href={data.sourceUrl}>Source code ({serviceName(data.sourceUrl)})</a>
+            </p>
+          </div>
+        </div>
+        {data.image && (
+          <img class="hero-image" src={localUrl(data.image.src)} alt={data.image.alt} width={data.image.width} height={data.image.height} fetchpriority="high" />
+        )}
+      </div>
+    </section>
+
+    <div class="container lower">
+      <section class="lower-install" aria-labelledby="install-title">
+        <h2 id="install-title">Install</h2>
+        <dl class="install-list">
+          {data.install.map((step) => <><dt>{step.label}</dt><dd><Phrase text={step.text} /></dd></>)}
+        </dl>
+        <p class="small muted"><Phrase text="詳細はZIPに同梱のREADME.mdをご確認ください" /></p>
+      </section>
+
+      <section class="lower-params" aria-labelledby="params-title">
+        <h2 id="params-title">Parameters</h2>
+        <div class="param-groups">
+          {data.parameters.map((group) => (
+            <div class="param-group">
+              {group.title && <h3>{group.title}</h3>}
+              <dl class="param-list">
+                {group.items.map((item) => <div><dt>{item.name}</dt><dd><Phrase text={item.description} /></dd></div>)}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {data.notes.length > 0 && (
+        <section class="lower-notes" aria-labelledby="notes-title">
+          <h2 id="notes-title">注意</h2>
+          <ul class="notes-list">
+            {data.notes.map((note) => <li><Phrase text={note} /></li>)}
+          </ul>
+        </section>
+      )}
+    </div>
+  </SiteLayout>
+) : (
+  <SiteLayout title={data.name} description={`${data.name}: 公開準備中`} current={data.slug} canonicalPath={productUrl(data.slug)}>
+    <section class="container document">
+      <h1>{data.name}</h1>
+      <p class="muted">公開準備中</p>
+    </section>
+  </SiteLayout>
+)}

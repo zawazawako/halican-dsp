@@ -1,0 +1,6 @@
+---
+import { phraseHtml } from '../lib/phrase';
+interface Props { text: string }
+const { text } = Astro.props;
+---
+<span class="phrase" set:html={phraseHtml(text)} />

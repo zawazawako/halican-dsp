@@ -1,0 +1,6 @@
+---
+import { logoInnerSvg, type LogoVariant } from '../lib/logo';
+interface Props { variant: LogoVariant; size?: string; class?: string }
+const { variant, size, class: className } = Astro.props;
+---
+<svg class:list={['logo-mark', className]} viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" focusable="false" set:html={logoInnerSvg(variant)} />

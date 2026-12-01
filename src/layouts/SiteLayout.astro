@@ -1,0 +1,59 @@
+---
+import '@fontsource/ibm-plex-sans-jp/300.css';
+import '@fontsource/ibm-plex-sans-jp/400.css';
+import '@fontsource/ibm-plex-sans-jp/500.css';
+import '@fontsource/ibm-plex-sans-jp/700.css';
+import '../styles/global.css';
+import { site } from '../config/site';
+import { localUrl } from '../lib/urls';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import type { ReleasedProduct } from '../lib/product-schema';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** ナビゲーションで現在地として示す項目（製品のslug、または 'about'）。 */
+  current?: string;
+  /** 製品ページの色面。指定するとヘッダーも色面の上に置く。 */
+  theme?: ReleasedProduct['theme'];
+  feedbackUrl?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+}
+const { title, description = site.description, current, theme, feedbackUrl = site.feedbackUrl, canonicalPath, noindex = false } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = new URL(canonicalPath || Astro.url.pathname, Astro.site);
+const shareImage = site.shareImage ? new URL(localUrl(site.shareImage), Astro.site).href : undefined;
+const themeStyle = theme
+  ? `--field:${theme.field};--on-field:${theme.onField};--button-text:${theme.buttonText};--glyph:${theme.glyph}`
+  : undefined;
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={theme?.field ?? '#FFFFFF'} />
+    <meta name="author" content={site.name} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+    <link rel="icon" type="image/svg+xml" href={localUrl('favicon.svg')} />
+    <title>{pageTitle}</title>
+  </head>
+  <body style={themeStyle}>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <SiteHeader current={current} tone={theme ? 'field' : 'plain'} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <SiteFooter feedbackUrl={feedbackUrl} />
+  </body>
+</html>
