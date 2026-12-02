@@ -1,0 +1,4 @@
+<!-- 製品名の横の飾り。高さ 30 の viewBox で描き、色は currentColor にする（色は product.yaml の theme で決まる）。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="1.4">
+  <path d="M2 15 H58" />
+</svg>

@@ -1,11 +1,13 @@
----
-slug: spora
+# Spora の製品ページ（/spora/）。フォルダ名が URL になる。
+# 各項目の意味は templates/new-app/product.yaml、文章の書き方は ../../site.yaml の冒頭を参照。
+
 name: Spora
 order: 20
 status: released
 tagline:
   ja: "ライブ演奏向け\u200b軽量\u200bグラニュラー\u200bエフェクター"
   en: "Lightweight granular effector for live performance"
+# 新しいバージョンを公開したら書き換える。downloads の URL の {version} もこの値になる
 version: "0.1.0"
 platform: "Windows 10 / 11 (64bit)"
 formats: "VST3 / Standalone"
@@ -14,18 +16,15 @@ theme:
   onField: "#D8DBC9"
   buttonText: "#262C18"
   glyph: "#C9D1A4"
-image:
-  src: /images/apps/spora-0.1.0.png
-  alt:
-    ja: "Sporaの操作画面"
-    en: "Spora user interface"
-  width: 922
-  height: 651
+# 画面写真（このフォルダの screenshot.png）の説明
+screenshotAlt:
+  ja: "Sporaの操作画面"
+  en: "Spora user interface"
 downloads:
   - label: VST3
-    url: https://github.com/zawazawako/Spora/releases/download/v0.1.0/Spora-v0.1.0-beta-Windows-VST3.zip
+    url: https://github.com/zawazawako/Spora/releases/download/v{version}/Spora-v{version}-beta-Windows-VST3.zip
   - label: Standalone
-    url: https://github.com/zawazawako/Spora/releases/download/v0.1.0/Spora-v0.1.0-beta-Windows-Standalone.zip
+    url: https://github.com/zawazawako/Spora/releases/download/v{version}/Spora-v{version}-beta-Windows-Standalone.zip
 sourceUrl: https://github.com/zawazawako/Spora
 feedbackUrl: https://docs.google.com/forms/d/e/1FAIpQLSfhOcP0IO6PPU4fmzBTTb4KZ-jhyDesUCyRpYgOBNsip5eBaw/viewform?usp=pp_url&entry.1516736025=Spora
 install:
@@ -87,4 +86,3 @@ notes:
     en: "Beta version; it may behave unexpectedly"
   - ja: "Standalone版は実行時に `Microsoft Defender SmartScreen による`警告が出る場合があります"
     en: "The Standalone version may show a `Microsoft Defender SmartScreen` warning when run"
----

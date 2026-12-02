@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { phraseHtml, plainText } from '../src/lib/phrase.ts';
+import { fill, phraseHtml, plainText, splitLink } from '../src/lib/phrase.ts';
 import { LOGO_VARIANTS, logoInnerSvg, logoSvgDocument, roseTrace, traceWidth } from '../src/lib/logo.ts';
 
 test('phrases get break opportunities and parentheses stay together', () => {
@@ -57,4 +57,11 @@ test('English copy wraps between words and keeps only backtick-quoted text toget
   assert.equal(phraseHtml('Grain spacing (SYNC locks it to the DAW tempo)', 'en'), 'Grain spacing (SYNC locks it to the DAW tempo)');
   assert.equal(phraseHtml('a <b>', 'en'), 'a &lt;b&gt;');
   assert.equal(phraseHtml('voices (1–8)', 'en'), 'voices (1⁠–⁠8)');
+});
+
+test('labels fill in their values, and the feedback line splits around its link', () => {
+  assert.equal(fill('Free Download ({label})', { label: 'VST3' }), 'Free Download (VST3)');
+  assert.equal(fill('Source code ({service})', {}), 'Source code ({service})');
+  assert.deepEqual(splitLink('フィードバック・不具合報告は[フォーム]にお寄せください'), ['フィードバック・不具合報告は', 'フォーム', 'にお寄せください']);
+  assert.deepEqual(splitLink('Send feedback and bug reports via the [form]'), ['Send feedback and bug reports via the ', 'form', '']);
 });

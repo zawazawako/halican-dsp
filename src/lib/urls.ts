@@ -1,21 +1,22 @@
-import type { Locale } from '../i18n/ui';
+import { DEFAULT_LANG, type Lang } from '../languages.ts';
 
-/** サイト内の論理パスをGitHub Pagesのbase付きURLに変換する（画像などのファイル用）。 */
+/** サイト内のパスを GitHub Pages の base 付き URL にする。 */
 export function localUrl(path = ''): string {
   return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path.replace(/^\/+/, '')}`;
 }
 
 /**
- * ページの URL。日本語版はそのまま、英語版は /en/ の下に置く。
- * path は言語を含まないパス（'' は About、'stolon/'、'terms/' など）。
+ * 言語を含まないページのパス（'' は About、'stolon/'、'terms/' など）を、その言語の版のパスにする。
+ * 先頭の言語（src/languages.ts）はそのまま、ほかの言語は /<code>/ の下に置く。
  */
-export function pageUrl(path: string, locale: Locale): string {
+export function langPath(path: string, lang: Lang): string {
   const clean = path.replace(/^\/+/, '');
-  return localUrl(locale === 'ja' ? clean : `en/${clean}`);
+  return lang === DEFAULT_LANG ? clean : `${lang}/${clean}`;
 }
 
-export function productUrl(slug: string, locale: Locale): string {
-  return pageUrl(`${slug}/`, locale);
+/** ページの URL（base 付き）。 */
+export function pageUrl(path: string, lang: Lang): string {
+  return localUrl(langPath(path, lang));
 }
 
 /** リンク表示用のサービス名（例: github.com → GitHub）。 */

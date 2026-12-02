@@ -1,0 +1,140 @@
+---
+// 製品ページの形（全製品共通）。製品ごとの内容は content/apps/<製品>/、共通の見出しは content/site.yaml の product。
+import SiteLayout from './SiteLayout.astro';
+import ProductGlyph from '../components/ProductGlyph.astro';
+import Phrase from '../components/Phrase.astro';
+import { getSiteContent, type Product } from '../lib/content';
+import { serviceName } from '../lib/urls';
+import { fill, plainText } from '../lib/phrase';
+import type { Lang } from '../languages';
+interface Props { product: Product; lang: Lang }
+const { product, lang } = Astro.props;
+const { site } = await getSiteContent();
+const t = site.product;
+const path = `${product.slug}/`;
+---
+{product.status === 'released' ? (
+  <SiteLayout
+    lang={lang}
+    path={path}
+    title={product.name}
+    description={`${product.name}: ${plainText(product.tagline[lang])}`}
+    current={product.slug}
+    theme={product.theme}
+    feedbackUrl={product.feedbackUrl ?? site.feedbackUrl}
+  >
+    <section class="product-hero" aria-labelledby="product-name">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <div class="hero-heading">
+            <div class="product-title">
+              <h1 id="product-name">{product.name}</h1>
+              <span class="hero-glyph"><ProductGlyph svg={product.glyph} /></span>
+            </div>
+            <p class="tagline"><Phrase text={product.tagline[lang]} lang={lang} /></p>
+            <p class="meta-row"><span>{product.platform[lang]}</span><span>{product.formats[lang]}</span><span>ver {product.version}</span></p>
+          </div>
+          <div class="hero-actions">
+            <div class="download-buttons">
+              {product.downloads.map((download) => <a class="button-on-field" href={download.url}>{fill(t.download[lang], { label: download.label })}</a>)}
+            </div>
+            <p class="hero-links">
+              {product.demo && <a href={product.demo.url}>{fill(t.demo[lang], { label: product.demo.label })}</a>}
+              <a href={product.sourceUrl}>{fill(t.source[lang], { service: serviceName(product.sourceUrl) })}</a>
+            </p>
+          </div>
+        </div>
+        {product.screenshot && product.screenshotAlt && (
+          <img class="hero-image" src={product.screenshot.src} alt={product.screenshotAlt[lang]} width={product.screenshot.width} height={product.screenshot.height} fetchpriority="high" />
+        )}
+      </div>
+    </section>
+
+    <div class="container lower">
+      <section class="lower-install" aria-labelledby="install-title">
+        <h2 id="install-title">{t.install[lang]}</h2>
+        <dl class="install-list">
+          {product.install.map((step) => <><dt>{step.label[lang]}</dt><dd><Phrase text={step.text[lang]} lang={lang} /></dd></>)}
+        </dl>
+        <p class="small muted"><Phrase text={t.readme[lang]} lang={lang} /></p>
+      </section>
+
+      <section class="lower-params" aria-labelledby="params-title">
+        <h2 id="params-title">{t.parameters[lang]}</h2>
+        <div class="param-groups">
+          {product.parameters.map((group) => (
+            <div class="param-group">
+              {group.title && <h3>{group.title[lang]}</h3>}
+              <dl class="param-list">
+                {group.items.map((item) => <div><dt>{item.name[lang]}</dt><dd><Phrase text={item.description[lang]} lang={lang} /></dd></div>)}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {product.notes.length > 0 && (
+        <section class="lower-notes" aria-labelledby="notes-title">
+          <h2 id="notes-title">{t.notes[lang]}</h2>
+          <ul class="notes-list">
+            {product.notes.map((note) => <li><Phrase text={note[lang]} lang={lang} /></li>)}
+          </ul>
+        </section>
+      )}
+    </div>
+  </SiteLayout>
+) : (
+  <SiteLayout lang={lang} path={path} title={product.name} description={`${product.name}: ${t.comingSoon[lang]}`} current={product.slug}>
+    <section class="container document">
+      <h1>{product.name}</h1>
+      <p class="muted">{t.comingSoon[lang]}</p>
+    </section>
+  </SiteLayout>
+)}
+
+<style>
+  /* 冒頭の色面 */
+  .product-hero { background: var(--field); color: #fff; }
+  .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 48px 72px; align-items: center; padding-block: 64px 96px; }
+  .hero-text { display: flex; flex-direction: column; gap: 32px; }
+  .hero-heading { display: flex; flex-direction: column; gap: 14px; }
+  .product-title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .product-title h1 { font-size: clamp(56px, 6.5vw, 88px); font-weight: 500; line-height: 1; letter-spacing: -0.015em; }
+  .hero-glyph { color: var(--glyph); display: inline-flex; }
+  .tagline { font-size: 21px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 15px; color: var(--on-field); }
+  .hero-actions { display: flex; flex-direction: column; gap: 14px; }
+  .download-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .button-on-field { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 4px; background: #fff; color: var(--button-text); font-weight: 700; text-decoration: none; }
+  .button-on-field:hover { background: var(--on-field); color: var(--button-text); }
+  .hero-links { display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 15px; }
+  .hero-links a { display: inline-block; padding-block: 10px; color: #fff; }
+  .hero-links a:hover { color: var(--on-field); }
+  .hero-image { width: 100%; border-radius: 4px; }
+
+  /* 下段。狭い画面では Install → Parameters → 注意 の順に並ぶ */
+  .lower { display: grid; gap: 64px; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'install' 'params' 'notes'; padding-block: 96px 128px; }
+  .lower > section { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .lower h2 { font-size: 18px; font-weight: 700; }
+  .lower-install { grid-area: install; }
+  .lower-params { grid-area: params; }
+  .lower-notes { grid-area: notes; }
+  @media (min-width: 960px) {
+    .lower { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 96px; grid-template-areas: 'install params' 'notes params'; align-items: start; }
+  }
+  .install-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 28px; font-size: 15px; }
+  .install-list dt { font-weight: 700; }
+  .install-list dd + dt { margin-top: 12px; }
+  @media (min-width: 560px) {
+    .install-list { grid-template-columns: max-content minmax(0, 1fr); row-gap: 12px; }
+    .install-list dd + dt { margin-top: 0; }
+  }
+  .install-list dd { overflow-wrap: anywhere; }
+  .param-groups { display: flex; flex-direction: column; gap: 28px; }
+  .param-group h3 { margin-bottom: 8px; color: var(--muted); font-size: 14px; font-weight: 700; }
+  .param-list { border-top: 1px solid var(--ink); font-size: 15px; }
+  .param-list > div { display: flex; flex-wrap: wrap; gap: 2px 24px; padding-block: 11px; border-bottom: 1px solid var(--rule); }
+  .param-list dt { flex: 0 0 170px; font-weight: 700; }
+  .param-list dd { flex: 1 1 240px; min-width: 0; }
+  .notes-list { display: flex; flex-direction: column; gap: 4px; padding-left: 1.2em; }
+</style>

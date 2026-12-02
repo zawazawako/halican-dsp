@@ -1,0 +1,36 @@
+---
+// 免責事項（/terms/）の形。文章は content/site.yaml の terms。
+import SiteLayout from './SiteLayout.astro';
+import { getSiteContent } from '../lib/content';
+import type { Lang } from '../languages';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { site } = await getSiteContent();
+const { terms } = site;
+const title = site.layout.terms[lang];
+// 本文は空行で段落に分ける
+const paragraphs = (text: string) => text.split(/\n\s*\n/).map((paragraph) => paragraph.trim());
+---
+<SiteLayout lang={lang} path="terms/" title={title}>
+  <section class="container document">
+    <h1>{title}</h1>
+    {terms.ready && terms.summary
+      ? (
+        <div class="prose">
+          <p>{terms.summary[lang]}</p>
+          {terms.sections.map((section) => (
+            <>
+              <h2>{section.heading[lang]}</h2>
+              {paragraphs(section.text[lang]).map((paragraph) => <p>{paragraph}</p>)}
+            </>
+          ))}
+        </div>
+      )
+      : <p class="muted">{terms.pending[lang]}</p>}
+  </section>
+</SiteLayout>
+
+<style>
+  .prose > * + * { margin-top: 1em; }
+  .prose h2 { margin-top: 2em; font-size: 18px; font-weight: 700; }
+</style>

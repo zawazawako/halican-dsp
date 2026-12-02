@@ -1,35 +1,37 @@
 ---
 import LogoMark from './LogoMark.astro';
 import { getSiteContent } from '../lib/content';
-import { LOCALES, LOCALE_LABELS, ui, type Locale } from '../i18n/ui';
-import { pageUrl, productUrl } from '../lib/urls';
+import { LANGUAGES, type Lang } from '../languages';
+import { pageUrl } from '../lib/urls';
 interface Props {
-  locale: Locale;
+  lang: Lang;
   /** 言語を含まないページのパス。あれば言語切り替えを出す（404 のように言語別の版がないページでは出さない）。 */
   path?: string;
   current?: string;
   tone?: 'plain' | 'field';
 }
-const { locale, path, current, tone = 'plain' } = Astro.props;
-const { products } = await getSiteContent();
+const { lang, path, current, tone = 'plain' } = Astro.props;
+const { site, products } = await getSiteContent();
+// サイト名の最初の語を太く、残りを細く表示する（Halican DSP）
+const [strong, ...light] = site.name.split(' ');
 ---
 <header class="site-header" data-tone={tone}>
   <div class="container header-inner">
-    <a class="wordmark" href={pageUrl('', locale)}>
+    <a class="wordmark" href={pageUrl('', lang)}>
       <LogoMark variant="small" size="36" />
-      <span><span class="wordmark-strong">Halican</span> <span class="wordmark-light">DSP</span></span>
+      <span><span class="wordmark-strong">{strong}</span> <span class="wordmark-light">{light.join(' ')}</span></span>
     </a>
-    <nav class="main-nav" aria-label={ui[locale].mainNav}>
-      {products.map(({ data }) => (
-        <a href={productUrl(data.slug, locale)} aria-current={current === data.slug ? 'page' : undefined}>{data.name}</a>
+    <nav class="main-nav" aria-label={site.layout.mainNav[lang]}>
+      {products.map((product) => (
+        <a href={pageUrl(`${product.slug}/`, lang)} aria-current={current === product.slug ? 'page' : undefined}>{product.name}</a>
       ))}
-      <a href={pageUrl('', locale)} aria-current={current === 'about' ? 'page' : undefined}>About</a>
+      <a href={pageUrl('', lang)} aria-current={current === 'about' ? 'page' : undefined}>{site.layout.about[lang]}</a>
       {path !== undefined && (
         <span class="lang-switch">
-          {LOCALES.map((other, index) => (
+          {LANGUAGES.map((other, index) => (
             <>
               {index > 0 && <span aria-hidden="true">/</span>}
-              <a href={pageUrl(path, other)} lang={other} hreflang={other} aria-current={other === locale ? 'true' : undefined}>{LOCALE_LABELS[other]}</a>
+              <a href={pageUrl(path, other.code)} lang={other.code} hreflang={other.code} aria-current={other.code === lang ? 'true' : undefined}>{other.label}</a>
             </>
           ))}
         </span>
@@ -37,3 +39,23 @@ const { products } = await getSiteContent();
     </nav>
   </div>
 </header>
+
+<style>
+  .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; padding-block: 20px; }
+  .site-header[data-tone='field'] { background: var(--field); color: #fff; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 18px; text-decoration: none; }
+  .wordmark:hover { color: inherit; }
+  .wordmark-strong { font-weight: 500; }
+  .wordmark-light { font-weight: 300; }
+  .main-nav { display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 15px; }
+  .main-nav a { padding-block: 10px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+  .main-nav a:hover, .main-nav a[aria-current='page'] { color: var(--ink); }
+  .main-nav a[aria-current='page'] { border-bottom-color: currentColor; }
+  .site-header[data-tone='field'] .main-nav a { color: var(--on-field); }
+  .site-header[data-tone='field'] .main-nav a:hover, .site-header[data-tone='field'] .main-nav a[aria-current='page'] { color: #fff; }
+  /* 言語切り替え（JA / EN）。今の言語は濃く、ほかは他のリンクと同じ色 */
+  .lang-switch { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .main-nav .lang-switch a[aria-current='true'] { color: var(--ink); }
+  .site-header[data-tone='field'] .lang-switch { color: var(--on-field); }
+  .site-header[data-tone='field'] .main-nav .lang-switch a[aria-current='true'] { color: #fff; }
+</style>

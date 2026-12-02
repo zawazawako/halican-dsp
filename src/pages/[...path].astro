@@ -1,0 +1,40 @@
+---
+/**
+ * サイトのページ一覧。ここに書いたページが、src/languages.ts の全言語について作られる。
+ * 先頭の言語はそのまま（/stolon/）、ほかの言語は言語コードの下（/en/stolon/）に置かれる。
+ * ページの形は src/layouts/、文章は src/content/ にある。
+ */
+import AboutPage from '../layouts/AboutPage.astro';
+import ProductPage from '../layouts/ProductPage.astro';
+import TermsPage from '../layouts/TermsPage.astro';
+import { getSiteContent, type Product } from '../lib/content';
+import { langPath } from '../lib/urls';
+import { LANGUAGES, type Lang } from '../languages';
+
+type Page =
+  | { path: string; page: 'about' }
+  | { path: string; page: 'terms' }
+  | { path: string; page: 'product'; product: Product };
+
+export async function getStaticPaths() {
+  const { products } = await getSiteContent();
+  const pages: Page[] = [
+    { path: '', page: 'about' },
+    { path: 'terms/', page: 'terms' },
+    ...products.map((product): Page => ({ path: `${product.slug}/`, page: 'product', product })),
+  ];
+  return LANGUAGES.flatMap(({ code }) =>
+    pages.map((page) => ({
+      // 'en/stolon/' → 'en/stolon'。トップは undefined
+      params: { path: langPath(page.path, code).replace(/\/$/, '') || undefined },
+      props: { ...page, lang: code },
+    })),
+  );
+}
+
+type Props = Page & { lang: Lang };
+const props = Astro.props as Props;
+---
+{props.page === 'about' && <AboutPage lang={props.lang} />}
+{props.page === 'terms' && <TermsPage lang={props.lang} />}
+{props.page === 'product' && <ProductPage lang={props.lang} product={props.product} />}

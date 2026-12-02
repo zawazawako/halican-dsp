@@ -1,0 +1,100 @@
+# サイト全体の文章とリンク。製品ごとの内容は apps/<製品>/product.yaml に書く。
+#
+# 文章の書き方（product.yaml も同じ）
+# - 言語で違う文章は ja: と en: を並べて書く
+# - どの言語でも同じ文章は 1 つだけ書く（例: about: About）
+# - 訳が抜けていたり、en に日本語が残っていたりするとビルドが止まる
+# 日本語は文節の切れ目でだけ改行される。改行位置の調整は README の「文章の改行」を参照。
+
+name: Halican DSP
+# フィードバックの Google フォーム（About とフッターのリンク先）。製品ページでは product.yaml の feedbackUrl が優先される
+feedbackUrl: https://docs.google.com/forms/d/e/1FAIpQLSfhOcP0IO6PPU4fmzBTTb4KZ-jhyDesUCyRpYgOBNsip5eBaw/viewform
+# 検索結果やリンクのプレビューに出る説明
+description:
+  ja: "ライブ演奏に最適化されたElectronica向けソフトウェア。全製品ダウンロード無料/オープンソース。"
+  en: "Software for electronica, optimized for live performance. All products free to download / open source."
+
+# ヘッダーとフッター（全ページ共通）
+layout:
+  # キーボードで操作したとき最初に出るリンク
+  skipLink:
+    ja: 本文へ移動
+    en: Skip to content
+  # 読み上げソフト向けのナビゲーションの名前
+  mainNav:
+    ja: メインナビゲーション
+    en: Main
+  footerNav:
+    ja: フッター
+    en: Footer
+  # ヘッダーの About へのリンク
+  about: About
+  # フッターのリンク
+  feedback: Feedback (Google Forms)
+  terms:
+    ja: 免責事項
+    en: Disclaimer
+
+# About（トップページ）
+about:
+  # ロゴの下に並ぶ行
+  lines:
+    - ja: "Halican DSPでは、ライブ演奏に最適化されたElectronica向けソフトウェアを開発しています"
+      en: "Halican DSP develops software for electronica, optimized for live performance"
+    - ja: "全製品ダウンロード無料/オープンソース (現在Windowsのみ対応)"
+      en: "All products free to download / open source (currently Windows only)"
+  # 最後の行。[ ] で囲んだ部分がフィードバックのフォームへのリンクになる
+  feedback:
+    ja: "フィードバック・不具合報告は[フォーム]にお寄せください"
+    en: "Send feedback and bug reports via the [form]"
+  # 製品一覧の見出し
+  products: Products
+
+# 製品ページ（全製品共通）。{label} などは製品ごとの値に置き換わる
+product:
+  download: "Free Download ({label})"
+  demo: "Demo ({label})"
+  source: "Source code ({service})"
+  install: Install
+  # Install の最後の行
+  readme:
+    ja: "詳細はZIPに同梱のREADME.mdをご確認ください"
+    en: "See README.md in the ZIP for details"
+  parameters: Parameters
+  notes:
+    ja: 注意
+    en: Notes
+  # 公開前の製品（status: coming-soon）に出す文
+  comingSoon:
+    ja: 公開準備中
+    en: Coming soon
+
+# 免責事項（/terms/）。ready: false の間は pending の文だけを出し、製品は公開できない
+terms:
+  ready: true
+  pending:
+    ja: "ソフトウェアの配布開始時に、利用上の注意と免責事項を掲載します。"
+    en: "Terms of use and a disclaimer will be posted when distribution starts."
+  summary:
+    ja: "本アプリのダウンロード、インストールおよび使用によって生じた損害について、配布者は法令上認められる範囲で責任を負いません。ご自身の責任でご利用ください。"
+    en: "To the extent permitted by law, the distributor is not liable for any damage arising from downloading, installing, or using this software. Use it at your own risk."
+  # 見出しと本文の組。本文は空行で段落を分けられる
+  sections:
+    - heading:
+        ja: 動作の保証について
+        en: No warranty
+      text:
+        ja: "本アプリは現状のまま提供され、すべての環境での動作を保証するものではありません。"
+        en: "This software is provided as is, with no guarantee that it works in every environment."
+
+# 見つからないページ（404）。GitHub Pages では 1 ページしか置けないので、全言語を並べて出す
+notFound:
+  title:
+    ja: ページが見つかりません
+    en: Page not found
+  text:
+    ja: "URLが変更されたか、ページが存在しない可能性があります。"
+    en: "The URL may have changed, or the page may not exist."
+  back:
+    ja: トップへ戻る
+    en: Back to top

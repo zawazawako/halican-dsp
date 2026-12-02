@@ -1,0 +1,68 @@
+# 新しい製品のひな形。このフォルダごと src/content/apps/<slug>/ にコピーして使う。
+# フォルダ名（<slug>）がそのまま URL になる（例: apps/new-product/ → /new-product/）。半角小文字の英数字とハイフンで付ける。
+#
+# フォルダの中身
+# - product.yaml   このファイル。すべて実際の公開情報に置き換える（example.com は残さない）
+# - glyph.svg      製品名の横の飾り。製品の意匠に描き替える（なくてもよい）
+# - screenshot.png 画面写真。公開する製品だけ置く（下の screenshotAlt とセット）
+#
+# 文章の書き方: 言語で違う文章は ja: と en: を並べ、どの言語でも同じなら 1 つだけ書く。
+# 訳が抜けていたり、en に日本語が残っていたりするとビルドが止まる。
+#
+# まだ公開しない製品は、name・order・status: coming-soon の 3 行だけにする（ほかは書けない）。
+# 公開前の製品の画面写真や資料は置かない（公開リポジトリのファイルは誰でも読める）。
+
+name: New product
+# ヘッダーと About で並ぶ順番。小さいほど前
+order: 30
+status: released
+# 製品名の下の 1 行。日本語は改行させたい位置に \u200b（ゼロ幅スペース）を入れられる
+tagline:
+  ja: "ライブ演奏向け\u200b軽量\u200b〇〇"
+  en: "Lightweight ... for live performance"
+# 新しいバージョンを公開したら書き換える。downloads の URL の {version} もこの値になる
+version: "1.0.0"
+platform: "Windows 10 / 11 (64bit)"
+formats: "VST3 / Standalone"
+# 冒頭の色面。field=背景、onField=色面上の補足文字、buttonText=ボタン文字、glyph=製品名横の飾り
+theme:
+  field: "#3D3D3D"
+  onField: "#DADADA"
+  buttonText: "#1E1E1E"
+  glyph: "#BDBDBD"
+# 画面写真（このフォルダの screenshot.png）の説明。screenshot.png を置いたら有効にする
+# screenshotAlt:
+#   ja: "New productの操作画面"
+#   en: "New product user interface"
+# label はボタンの「Free Download (…)」の括弧内
+downloads:
+  - label: VST3
+    url: https://example.com/replace-with-release-asset-v{version}-vst3.zip
+  - label: Standalone
+    url: https://example.com/replace-with-release-asset-v{version}-standalone.zip
+# demo:
+#   label: YouTube
+#   url: https://example.com/replace-with-demo
+sourceUrl: https://example.com/replace-with-source
+# feedbackUrl: 製品欄を選択済みにした Google フォームの URL（省略時はサイト共通のフォーム）
+install:
+  - label: VST3
+    text:
+      ja: 'New product.vst3 を `C:\Program Files\Common Files\VST3` にコピー'
+      en: 'Copy New product.vst3 to `C:\Program Files\Common Files\VST3`'
+  - label: Standalone
+    text:
+      ja: "New product.exe を起動"
+      en: "Run New product.exe"
+# パラメータ。グループに分けるときは title を付ける（例: Spora の 共通 / EASY / ADVANCED）
+parameters:
+  - items:
+      - name: Parameter
+        description:
+          ja: "パラメータの役割を短く"
+          en: "What the parameter does, briefly"
+notes:
+  - ja: "ベータ版のため、予期しない動作をする場合があります"
+    en: "Beta version; it may behave unexpectedly"
+  - ja: "Standalone版は実行時に `Microsoft Defender SmartScreen による`警告が出る場合があります"
+    en: "The Standalone version may show a `Microsoft Defender SmartScreen` warning when run"

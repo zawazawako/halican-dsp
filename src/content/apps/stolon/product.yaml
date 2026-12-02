@@ -1,11 +1,13 @@
----
-slug: stolon
+# Stolon の製品ページ（/stolon/）。フォルダ名が URL になる。
+# 各項目の意味は templates/new-app/product.yaml、文章の書き方は ../../site.yaml の冒頭を参照。
+
 name: Stolon
 order: 10
 status: released
 tagline:
   ja: "ライブ演奏向け\u200b軽量\u200bデジタルクワイア"
   en: "Lightweight digital choir for live performance"
+# 新しいバージョンを公開したら書き換える。downloads の URL の {version} もこの値になる
 version: "0.7.0"
 platform: "Windows 10 / 11 (64bit)"
 formats: "VST3 / Standalone"
@@ -14,18 +16,15 @@ theme:
   onField: "#C9DCDD"
   buttonText: "#0F2E33"
   glyph: "#9CCBD0"
-image:
-  src: /images/apps/stolon-0.7.0.png
-  alt:
-    ja: "Stolonの操作画面"
-    en: "Stolon user interface"
-  width: 962
-  height: 589
+# 画面写真（このフォルダの screenshot.png）の説明
+screenshotAlt:
+  ja: "Stolonの操作画面"
+  en: "Stolon user interface"
 downloads:
   - label: VST3
-    url: https://github.com/zawazawako/Stolon/releases/download/v0.7.0/Stolon-v0.7.0-beta-Windows-VST3.zip
+    url: https://github.com/zawazawako/Stolon/releases/download/v{version}/Stolon-v{version}-beta-Windows-VST3.zip
   - label: Standalone
-    url: https://github.com/zawazawako/Stolon/releases/download/v0.7.0/Stolon-v0.7.0-beta-Windows-Standalone.zip
+    url: https://github.com/zawazawako/Stolon/releases/download/v{version}/Stolon-v{version}-beta-Windows-Standalone.zip
 demo:
   label: YouTube
   url: https://youtu.be/ppXFUsPrM2E
@@ -69,4 +68,3 @@ notes:
     en: "Beta version; it may behave unexpectedly"
   - ja: "Standalone版は実行時に `Microsoft Defender SmartScreen による`警告が出る場合があります"
     en: "The Standalone version may show a `Microsoft Defender SmartScreen` warning when run"
----

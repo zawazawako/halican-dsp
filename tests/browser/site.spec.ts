@@ -68,7 +68,7 @@ test('narrow screens order the sections Install, Parameters, then 注意', async
 });
 
 test('About shows the brand, the feedback form and every product in both languages', async ({ page }) => {
-  const count = readdirSync('src/content/apps').filter((file) => file.endsWith('.md')).length;
+  const count = readdirSync('src/content/apps', { withFileTypes: true }).filter((entry) => entry.isDirectory()).length;
   for (const [route, formLink, productPrefix] of [['./', 'フォーム', '/halican-dsp/'], ['en/', 'form', '/halican-dsp/en/']]) {
     await page.goto(route);
     await expect(page.getByRole('heading', { level: 1, name: 'Halican DSP' })).toBeVisible();

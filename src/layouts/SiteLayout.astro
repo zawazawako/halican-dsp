@@ -1,18 +1,18 @@
 ---
+// 全ページ共通の枠（head、ヘッダー、フッター）。文章は content/site.yaml。
 import '@fontsource/ibm-plex-sans-jp/300.css';
 import '@fontsource/ibm-plex-sans-jp/400.css';
 import '@fontsource/ibm-plex-sans-jp/500.css';
 import '@fontsource/ibm-plex-sans-jp/700.css';
 import '../styles/global.css';
-import { site } from '../config/site';
-import { LOCALES, OG_LOCALES, ui, type Locale } from '../i18n/ui';
+import { getSiteContent, type ReleasedProduct } from '../lib/content';
+import { DEFAULT_LANG, LANGUAGES, type Lang } from '../languages';
 import { localUrl, pageUrl } from '../lib/urls';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import type { ReleasedProduct } from '../lib/product-schema';
 
 interface Props {
-  locale: Locale;
+  lang: Lang;
   /** 言語を含まないページのパス（'' は About、'stolon/' など）。指定すると言語切り替えと各言語版へのリンクを出す。 */
   path?: string;
   title?: string;
@@ -24,17 +24,18 @@ interface Props {
   feedbackUrl?: string;
   noindex?: boolean;
 }
-const { locale, path, title, description = ui[locale].description, current, theme, feedbackUrl = site.feedbackUrl, noindex = false } = Astro.props;
+const { site } = await getSiteContent();
+const { lang, path, title, description = site.description[lang], current, theme, feedbackUrl = site.feedbackUrl, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : site.name;
 const absolute = (url: string) => new URL(url, Astro.site).href;
-const canonical = absolute(path === undefined ? Astro.url.pathname : pageUrl(path, locale));
-const shareImage = site.shareImage ? absolute(localUrl(site.shareImage)) : undefined;
+const canonical = absolute(path === undefined ? Astro.url.pathname : pageUrl(path, lang));
+const ogLocale = LANGUAGES.find(({ code }) => code === lang)?.ogLocale;
 const themeStyle = theme
   ? `--field:${theme.field};--on-field:${theme.onField};--button-text:${theme.buttonText};--glyph:${theme.glyph}`
   : undefined;
 ---
 <!doctype html>
-<html lang={locale}>
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -45,25 +46,24 @@ const themeStyle = theme
     {!noindex && <link rel="canonical" href={canonical} />}
     {!noindex && path !== undefined && (
       <>
-        {LOCALES.map((other) => <link rel="alternate" hreflang={other} href={absolute(pageUrl(path, other))} />)}
-        <link rel="alternate" hreflang="x-default" href={absolute(pageUrl(path, 'ja'))} />
+        {LANGUAGES.map(({ code }) => <link rel="alternate" hreflang={code} href={absolute(pageUrl(path, code))} />)}
+        <link rel="alternate" hreflang="x-default" href={absolute(pageUrl(path, DEFAULT_LANG))} />
       </>
     )}
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content={OG_LOCALES[locale]} />
+    <meta property="og:locale" content={ogLocale} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {shareImage && <meta property="og:image" content={shareImage} />}
-    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href={localUrl('favicon.svg')} />
     <title>{pageTitle}</title>
   </head>
   <body style={themeStyle}>
-    <a class="skip-link" href="#main">{ui[locale].skipLink}</a>
-    <SiteHeader locale={locale} path={path} current={current} tone={theme ? 'field' : 'plain'} />
+    <a class="skip-link" href="#main">{site.layout.skipLink[lang]}</a>
+    <SiteHeader lang={lang} path={path} current={current} tone={theme ? 'field' : 'plain'} />
     <main id="main" tabindex="-1"><slot /></main>
-    <SiteFooter locale={locale} feedbackUrl={feedbackUrl} />
+    <SiteFooter lang={lang} feedbackUrl={feedbackUrl} />
   </body>
 </html>

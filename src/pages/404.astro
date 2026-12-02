@@ -1,17 +1,27 @@
 ---
-// GitHub Pages は 404 ページを 1 枚しか置けないので、日本語と英語を並べる。
+// 見つからないページ。GitHub Pages は 404 ページを 1 枚しか置けないので、全言語を並べる。文章は content/site.yaml の notFound。
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { LOCALES, ui } from '../i18n/ui';
+import { getSiteContent } from '../lib/content';
+import { DEFAULT_LANG, LANGUAGES } from '../languages';
 import { pageUrl } from '../lib/urls';
+const { site } = await getSiteContent();
+const { notFound } = site;
 ---
-<SiteLayout locale="ja" title={`${ui.ja.notFound.title} / ${ui.en.notFound.title}`} noindex>
+<SiteLayout lang={DEFAULT_LANG} title={LANGUAGES.map(({ code }) => notFound.title[code]).join(' / ')} noindex>
   <section class="container document">
-    {LOCALES.map((locale, index) => (
-      <div class="not-found" lang={locale}>
-        {index === 0 ? <h1>{ui[locale].notFound.title}</h1> : <h2>{ui[locale].notFound.title}</h2>}
-        <p class="muted">{ui[locale].notFound.text}</p>
-        <p><a href={pageUrl('', locale)}>{ui[locale].notFound.back}</a></p>
+    {LANGUAGES.map(({ code }, index) => (
+      <div class="not-found" lang={code}>
+        {index === 0 ? <h1>{notFound.title[code]}</h1> : <h2>{notFound.title[code]}</h2>}
+        <p class="muted">{notFound.text[code]}</p>
+        <p><a href={pageUrl('', code)}>{notFound.back[code]}</a></p>
       </div>
     ))}
   </section>
 </SiteLayout>
+
+<style>
+  /* 言語ごとのまとまりを縦に並べる */
+  .document > .not-found + .not-found { margin-top: 64px; }
+  .not-found > * + * { margin-top: 16px; }
+  .not-found h2 { margin-bottom: 24px; font-size: clamp(30px, 4vw, 40px); font-weight: 500; line-height: 1.35; }
+</style>
