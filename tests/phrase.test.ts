@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { phraseHtml, plainText } from '../src/lib/phrase.ts';
-import { roseTrace, logoSvgDocument } from '../src/lib/logo.ts';
+import { LOGO_VARIANTS, logoInnerSvg, logoSvgDocument, roseTrace, traceWidth } from '../src/lib/logo.ts';
 
 test('phrases get break opportunities and parentheses stay together', () => {
   const html = phraseHtml('グレイン間隔の設定 (SYNCでDAWのBPMに同期可能)');
@@ -26,14 +26,27 @@ test('copy is HTML-escaped', () => {
 });
 
 test('logo trace is thick at the petal tips, thin through the centre, and ends at the beam head', () => {
-  const { segments, head } = roseTrace('hero');
-  const widths = segments.map((s) => s.width);
-  assert.equal(Math.max(...widths), widths[0]);
-  assert.ok(Math.min(...widths) < widths[0] / 4);
-  assert.ok(segments[0].opacity < 0.1);
-  assert.equal(segments.at(-1)?.opacity, 1);
+  const { shades, head } = roseTrace('hero');
+  assert.ok(Math.abs(traceWidth('hero', 0) - LOGO_VARIANTS.hero.widthMax) < 1e-9);
+  assert.ok(Math.abs(traceWidth('hero', Math.PI / 10) - LOGO_VARIANTS.hero.widthMin) < 1e-9);
+  assert.ok(shades[0].opacity < 0.1);
+  assert.equal(shades.at(-1)?.opacity, 1);
   assert.deepEqual([head.x, head.y], [59, 32]);
   assert.match(logoSvgDocument('icon'), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+});
+
+test('logo trace is one filled shape shaded by an opaque mask, so its joints never show as dots', () => {
+  for (const variant of ['hero', 'small'] as const) {
+    const svg = logoInnerSvg(variant);
+    // 半透明の線を重ねると継ぎ目が濃い点になる。透明度の指定は使わず、濃さはマスクの灰色で付ける
+    assert.doesNotMatch(svg, /opacity/);
+    assert.equal(svg.match(/fill="currentColor" mask="url\(#halican-logo-\w+\)"/g)?.length, 1);
+    // マスクの帯は描き始めから順に濃くなる（後の帯が前の帯を上書きする）
+    const opacities = roseTrace(variant).shades.map((s) => s.opacity);
+    assert.deepEqual(opacities, [...opacities].sort((a, b) => a - b));
+  }
+  // ファビコンは濃淡なしなのでマスクも使わない
+  assert.doesNotMatch(logoInnerSvg('icon'), /mask/);
 });
 
 test('English copy wraps between words and keeps only backtick-quoted text together', () => {
